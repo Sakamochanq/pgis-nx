@@ -25,8 +25,8 @@
 
 <div align="center" style="display: flex; justify-content: center;">
   <a href="#">
-    <img src="./.github/screenie/screenie01.jpg" width="400">
-    <img src="./.github/screenie/screenie02.jpg" width="400">
+    <img src="./.github/screenie/screenie.jpg" width="400">
+    <img src="./.github/screenie/screenie.jpg" width="400">
   </a>
 </div>
 
