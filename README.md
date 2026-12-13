@@ -35,7 +35,8 @@
 
 ### Controls
 
-Basic controls are performed using the touchpad and Joy-Con. The controls are designed to feel similar to those in typical games, so you should not need to learn any special or complex operations. The table below shows the basic control methods. Please note that some operations may experience slight delays due to map rendering. Additionally, QGIS Nx supports both touchpad controls and Pro Controller controls.
+Basic controls are performed using the touchpad and Joy-Con. The controls are designed to feel similar to those in typical games, so you should not need to learn any special or complex operations. The table below shows the basic control methods. Please note that some operations may experience slight delays due to map rendering. Additionally, `pgis-nx
+` supports both touchpad controls and Pro Controller controls.
 
 <br>
 
