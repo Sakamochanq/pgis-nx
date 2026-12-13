@@ -1,19 +1,17 @@
 <div align="center">
   <a href=""#">
-    <img src="./romfs/qgis-nx-logo.png" width="100px">
+    <img src="./romfs/pgis-nx-logo.png" width="100px">
   </a>
-  <h3>qgis-nx</h3>
-  <p>HomeBrew QGIS that runs on the Nintendo Switch</p>
+  <h3>pgis-nx</h3>
+  <p>undefined</p>
 </div>
-
-### **This is an unofficial, independent hobbyist project inspired by QGIS and is not affiliated with or endorsed by [QGIS](https://qgis.org) or Nintendo Co. Ltd.**
 
 <hr>
 <br>
 
 ### Summary
 
-QGIS Nx is a homebrew application that runs on Nintendo Switch custom firmware (CFW). [QGIS](https://qgis.org) is a free, open-source geographic information system (GIS) that enables the creation, viewing, editing, and spatial analysis of map data. It is typically used on OS such as Windows, macOS, and Linux, and is available for anyone to use, including for commercial purposes. QGIS Nx is a project that implements a simplified, minimal subset of these QGIS features and attempts to run them on the Nintendo Switch operating system. Please note that there is no practical benefit to running it on the Nintendo Switch. It is merely a pastime project for an engineer.
+~~QGIS Nx is a homebrew application that runs on Nintendo Switch custom firmware (CFW). [QGIS](https://qgis.org) is a free, open-source geographic information system (GIS) that enables the creation, viewing, editing, and spatial analysis of map data. It is typically used on OS such as Windows, macOS, and Linux, and is available for anyone to use, including for commercial purposes. QGIS Nx is a project that implements a simplified, minimal subset of these QGIS features and attempts to run them on the Nintendo Switch operating system. Please note that there is no practical benefit to running it on the Nintendo Switch. It is merely a pastime project for an engineer.~~
 
 <br>
 
