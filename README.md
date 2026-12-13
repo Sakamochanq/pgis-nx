@@ -3,7 +3,7 @@
     <img src="./romfs/pgis-nx-logo.png" width="100px">
   </a>
   <h3>pgis-nx</h3>
-  <p>undefined</p>
+  <p><b>P</b>ortable <b>G</b>eographic <b>I</b>nformation <b>S</b>ystem for Nintendo Switch</p>
 </div>
 
 <hr>
