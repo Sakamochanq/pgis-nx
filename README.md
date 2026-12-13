@@ -116,3 +116,10 @@ Release under the [GPL-3.0](./LICENSE)
 
 <br>
 <br>
+
+### Contributors
+
+- None
+
+<br>
+<br>
