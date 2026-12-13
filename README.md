@@ -6,8 +6,6 @@
   <p>HomeBrew QGIS that runs on the Nintendo Switch</p>
 </div>
 
-<br>
-
 ### **This is an unofficial, independent hobbyist project inspired by QGIS and is not affiliated with or endorsed by [QGIS](https://qgis.org) or Nintendo Co. Ltd.**
 
 <hr>
