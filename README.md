@@ -120,7 +120,7 @@ Release under the [GPL-3.0](./LICENSE)
 
 ### Contributors
 
-- None
+- [kurogamu257-svg](https://github.com/kurogamu257-svg)
 
 <br>
 <br>
