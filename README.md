@@ -2,6 +2,8 @@
   <a href=""#">
     <img src="./romfs/pgis-nx-logo.png" width="100px">
   </a>
+  <br>
+  <b>The icon will be corrected.</b>
   <h3>pgis-nx</h3>
   <p><b>P</b>ortable <b>G</b>eographic <b>I</b>nformation <b>S</b>ystem for Nintendo Switch</p>
 </div>
@@ -25,8 +27,7 @@
 
 <div align="center" style="display: flex; justify-content: center;">
   <a href="#">
-    <img src="./.github/screenie/screenie.jpg" width="400">
-    <img src="./.github/screenie/screenie.jpg" width="400">
+    <img src="./.github/screenie/screenie-outdated.png" width="550">
   </a>
 </div>
 
