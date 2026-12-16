@@ -114,7 +114,7 @@ Release under the [GPL-3.0](./LICENSE)
 ### Author
 
 - [Sakamochanq](https://github.com/Sakamochanq)
-  - [GTP-6-Luna](https://openai.com/research/gpt-6-luna) is used to generate the code and documentation of this project.
+  - [GTP-6-Luna](https://openai.com/research/gpt-6-luna) is used
 
 <br>
 <br>
