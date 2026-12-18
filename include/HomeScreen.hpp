@@ -19,6 +19,9 @@ public:
     void SetDialogCallback(XyzTileTab::DialogCallback callback);
     void LoadProject(const ProjectState &state);
     ProjectState CreateProjectState() const;
+    void UpdateStartupLoading();
+    u32 GetStartupProgress() const;
+    bool IsStartupLoadingComplete() const;
 
 private:
     void MoveFocus(const s32 offset);
@@ -44,6 +47,8 @@ private:
     s32 drawer_start_offset = -430;
     u64 drawer_animation_started = 0;
     std::string requested_xyz_url;
+    std::vector<std::string> startup_failed_layers;
+    bool startup_loading = true;
     u64 last_tile_request_ticks = 0;
     std::unique_ptr<XyzTileService> xyz_tile_service;
     XyzTileTab::DialogCallback dialog_callback;
