@@ -66,6 +66,7 @@ namespace {
     constexpr pu::ui::Color StatusText = { 65, 72, 75, 255 };
     constexpr pu::ui::Color LoadingTrack = { 165, 173, 170, 255 };
     constexpr pu::ui::Color LoadingBar = { 12, 170, 140, 255 };
+    constexpr pu::ui::Color LockBadge = { 25, 28, 30, 230 };
     constexpr std::array<u32, 11> ZoomLevels = { 25, 50, 100, 200, 800, 6400, 12800, 25600, 51200, 102400, 204800};
 
     size_t CurrentZoomIndex(const u32 zoom_percent) {
@@ -87,10 +88,10 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->tile_layer = std::make_shared<TileLayerElement>(x + 3, y + 3, width - 6, height - 6);
     const s32 center_x = x + (width / 2);
     const s32 center_y = y + (height / 2);
-    auto reticle_horizontal_outline = pu::ui::elm::Rectangle::New(center_x - 18, center_y - 3, 36, 6, ReticleOutline);
-    auto reticle_vertical_outline = pu::ui::elm::Rectangle::New(center_x - 3, center_y - 18, 6, 36, ReticleOutline);
-    auto reticle_horizontal = pu::ui::elm::Rectangle::New(center_x - 16, center_y - 1, 32, 2, Reticle);
-    auto reticle_vertical = pu::ui::elm::Rectangle::New(center_x - 1, center_y - 16, 2, 32, Reticle);
+    this->reticle_horizontal_outline = pu::ui::elm::Rectangle::New(center_x - 18, center_y - 3, 36, 6, ReticleOutline);
+    this->reticle_vertical_outline = pu::ui::elm::Rectangle::New(center_x - 3, center_y - 18, 6, 36, ReticleOutline);
+    this->reticle_horizontal = pu::ui::elm::Rectangle::New(center_x - 16, center_y - 1, 32, 2, Reticle);
+    this->reticle_vertical = pu::ui::elm::Rectangle::New(center_x - 1, center_y - 16, 2, 32, Reticle);
     this->view_status = pu::ui::elm::TextBlock::New(0, 0, "X: 0.000, Y: 0.000, Zoom: 100%");
     this->view_status->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
     this->view_status->SetColor(StatusText);
@@ -110,8 +111,14 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->loading_bar = pu::ui::elm::Rectangle::New(x + 24, y + 62, 90, 10, LoadingBar);
     this->loading_track->SetVisible(false);
     this->loading_bar->SetVisible(false);
-    this->elements = { border, canvas, this->tile_layer, reticle_horizontal_outline, reticle_vertical_outline,
-                       reticle_horizontal, reticle_vertical,
+    this->lock_badge = pu::ui::elm::Rectangle::New(x + width - 130, y + 16, 100, 34, LockBadge);
+    this->lock_status = pu::ui::elm::TextBlock::New(x + width - 119, y + 23, "LOCKED");
+    this->lock_status->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
+    this->lock_status->SetColor(pu::ui::Color{ 12, 248, 200, 255 });
+    this->lock_badge->SetVisible(false);
+    this->lock_status->SetVisible(false);
+    this->elements = { border, canvas, this->tile_layer, this->reticle_horizontal_outline, this->reticle_vertical_outline,
+                       this->reticle_horizontal, this->reticle_vertical, this->lock_badge, this->lock_status,
                        this->view_status, this->tile_status, this->loading_track, this->loading_bar,
                        this->attribution, this->crs_status };
     for (const auto &element : this->elements) {
@@ -328,6 +335,8 @@ bool MapCanvas::HasPendingTiles() const {
     return !this->pending_tiles.empty();
 }
 
+bool MapCanvas::IsLocked() const { return this->locked; }
+
 void MapCanvas::SetLayerStack(const std::vector<std::pair<std::string, bool>> &layers) {
     this->layer_stack = layers;
     this->RenderCachedTiles(true);
@@ -386,12 +395,63 @@ s32 MapCanvas::GetWidth() const { return this->width; }
 s32 MapCanvas::GetHeight() const { return this->height; }
 
 void MapCanvas::HandleControllerInput(const u64 buttons_down, const u64 buttons_held) {
+    if (buttons_down & HidNpadButton_Minus) {
+        constexpr double WorldPixels = 256.0 * (1 << MapTileBaseZoom);
+        if (!this->locked) {
+            this->locked = true;
+            this->reticle_offset_x = 0;
+            this->reticle_offset_y = 0;
+        } else {
+            const double pan_scale = this->zoom_percent / 100.0;
+            this->center_x += this->reticle_offset_x / pan_scale;
+            this->center_y += this->reticle_offset_y / pan_scale;
+            this->center_x = std::fmod(this->center_x + WorldPixels / 2.0, WorldPixels);
+            if (this->center_x < 0.0) this->center_x += WorldPixels;
+            this->center_x -= WorldPixels / 2.0;
+            this->center_y = std::clamp(this->center_y, -WorldPixels / 2.0, WorldPixels / 2.0);
+            this->locked = false;
+            this->reticle_offset_x = 0;
+            this->reticle_offset_y = 0;
+            this->UpdateViewStatus();
+        }
+        const s32 reticle_x = this->x + (this->width + 6) / 2 + this->reticle_offset_x;
+        const s32 reticle_y = this->y + (this->height + 6) / 2 + this->reticle_offset_y;
+        this->reticle_horizontal_outline->SetX(reticle_x - 18);
+        this->reticle_horizontal_outline->SetY(reticle_y - 3);
+        this->reticle_vertical_outline->SetX(reticle_x - 3);
+        this->reticle_vertical_outline->SetY(reticle_y - 18);
+        this->reticle_horizontal->SetX(reticle_x - 16);
+        this->reticle_horizontal->SetY(reticle_y - 1);
+        this->reticle_vertical->SetX(reticle_x - 1);
+        this->reticle_vertical->SetY(reticle_y - 16);
+        this->UpdateViewStatus();
+        this->lock_badge->SetVisible(this->locked && this->visible);
+        this->lock_status->SetVisible(this->locked && this->visible);
+    }
+
     const s32 move_x = ((buttons_held & HidNpadButton_StickLRight) ? 1 : 0)
                      - ((buttons_held & HidNpadButton_StickLLeft) ? 1 : 0);
     const s32 move_y = ((buttons_held & HidNpadButton_StickLDown) ? 1 : 0)
                      - ((buttons_held & HidNpadButton_StickLUp) ? 1 : 0);
 
-    if (move_x != 0 || move_y != 0) {
+    if (this->locked && (move_x != 0 || move_y != 0)) {
+        constexpr s32 ReticleStep = 8;
+        const s32 half_width = this->width / 2 - 24;
+        const s32 half_height = this->height / 2 - 24;
+        this->reticle_offset_x = std::clamp(this->reticle_offset_x + move_x * ReticleStep, -half_width, half_width);
+        this->reticle_offset_y = std::clamp(this->reticle_offset_y + move_y * ReticleStep, -half_height, half_height);
+        const s32 center_x = this->x + (this->width + 6) / 2 + this->reticle_offset_x;
+        const s32 center_y = this->y + (this->height + 6) / 2 + this->reticle_offset_y;
+        this->reticle_horizontal_outline->SetX(center_x - 18);
+        this->reticle_horizontal_outline->SetY(center_y - 3);
+        this->reticle_vertical_outline->SetX(center_x - 3);
+        this->reticle_vertical_outline->SetY(center_y - 18);
+        this->reticle_horizontal->SetX(center_x - 16);
+        this->reticle_horizontal->SetY(center_y - 1);
+        this->reticle_vertical->SetX(center_x - 1);
+        this->reticle_vertical->SetY(center_y - 16);
+        this->UpdateViewStatus();
+    } else if (!this->locked && (move_x != 0 || move_y != 0)) {
         constexpr double WorldPixels = 256.0 * (1 << MapTileBaseZoom);
         constexpr double EarthRadius = 6378137.0;
         constexpr double WorldMeters = 2.0 * 3.14159265358979323846 * EarthRadius;
@@ -421,12 +481,12 @@ void MapCanvas::HandleControllerInput(const u64 buttons_down, const u64 buttons_
         this->UpdateViewStatus();
     }
 
-    if (buttons_down & HidNpadButton_ZR) {
+    if (!this->locked && (buttons_down & HidNpadButton_ZR)) {
         const size_t index = CurrentZoomIndex(this->zoom_percent);
         if (index + 1 < ZoomLevels.size()) this->zoom_percent = ZoomLevels[index + 1];
         this->UpdateViewStatus();
     }
-    if (buttons_down & HidNpadButton_ZL) {
+    if (!this->locked && (buttons_down & HidNpadButton_ZL)) {
         const size_t index = CurrentZoomIndex(this->zoom_percent);
         if (index > 0) this->zoom_percent = ZoomLevels[index - 1];
         this->UpdateViewStatus();
@@ -437,9 +497,12 @@ void MapCanvas::UpdateViewStatus() {
     constexpr double WorldPixels = 256.0 * (1 << MapTileBaseZoom);
     constexpr double EarthRadius = 6378137.0;
     constexpr double WorldMeters = 2.0 * 3.14159265358979323846 * EarthRadius;
-    double x = std::fmod(WorldPixels / 2.0 + this->center_x, WorldPixels);
+    const double pan_scale = this->zoom_percent / 100.0;
+    const double view_x = this->center_x + (this->locked ? this->reticle_offset_x / pan_scale : 0.0);
+    const double view_y = this->center_y + (this->locked ? this->reticle_offset_y / pan_scale : 0.0);
+    double x = std::fmod(WorldPixels / 2.0 + view_x, WorldPixels);
     if (x < 0) x += WorldPixels;
-    const double y = std::clamp(WorldPixels / 2.0 + this->center_y, 0.0, WorldPixels);
+    const double y = std::clamp(WorldPixels / 2.0 + view_y, 0.0, WorldPixels);
     const Coordinate mercator = {
         (x / WorldPixels - 0.5) * WorldMeters,
         (0.5 - y / WorldPixels) * WorldMeters
@@ -455,8 +518,10 @@ void MapCanvas::UpdateViewStatus() {
         std::snprintf(status, sizeof(status), "X: ---, Y: ---, Zoom: %u%%", this->zoom_percent);
     }
     this->view_status->SetText(status);
-    this->render_dirty = true;
-    this->RenderCachedTiles(false);
+    if (!this->locked) {
+        this->render_dirty = true;
+        this->RenderCachedTiles(false);
+    }
 }
 
 double MapCanvas::GetCenterX() const {
@@ -492,6 +557,8 @@ void MapCanvas::SetVisible(const bool visible) {
     this->view_status->SetVisible(visible && this->info_visible);
     this->loading_track->SetVisible(visible && this->tile_loading);
     this->loading_bar->SetVisible(visible && this->tile_loading);
+    this->lock_badge->SetVisible(visible && this->locked);
+    this->lock_status->SetVisible(visible && this->locked);
 }
 
 void MapCanvas::SetInfoVisible(const bool visible) {
