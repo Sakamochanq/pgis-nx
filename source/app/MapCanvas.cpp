@@ -61,6 +61,7 @@ namespace {
 
     constexpr pu::ui::Color CanvasBorder = { 81, 86, 89, 255 };
     constexpr pu::ui::Color CanvasBackground = { 211, 218, 216, 255 };
+    constexpr pu::ui::Color ReticleOutline = { 0, 0, 0, 220 };
     constexpr pu::ui::Color Reticle = { 12, 248, 200, 255 };
     constexpr pu::ui::Color StatusText = { 65, 72, 75, 255 };
     constexpr pu::ui::Color LoadingTrack = { 165, 173, 170, 255 };
@@ -86,6 +87,8 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->tile_layer = std::make_shared<TileLayerElement>(x + 3, y + 3, width - 6, height - 6);
     const s32 center_x = x + (width / 2);
     const s32 center_y = y + (height / 2);
+    auto reticle_horizontal_outline = pu::ui::elm::Rectangle::New(center_x - 18, center_y - 3, 36, 6, ReticleOutline);
+    auto reticle_vertical_outline = pu::ui::elm::Rectangle::New(center_x - 3, center_y - 18, 6, 36, ReticleOutline);
     auto reticle_horizontal = pu::ui::elm::Rectangle::New(center_x - 16, center_y - 1, 32, 2, Reticle);
     auto reticle_vertical = pu::ui::elm::Rectangle::New(center_x - 1, center_y - 16, 2, 32, Reticle);
     this->view_status = pu::ui::elm::TextBlock::New(0, 0, "X: 0.000, Y: 0.000, Zoom: 100%");
@@ -107,7 +110,8 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->loading_bar = pu::ui::elm::Rectangle::New(x + 24, y + 62, 90, 10, LoadingBar);
     this->loading_track->SetVisible(false);
     this->loading_bar->SetVisible(false);
-    this->elements = { border, canvas, this->tile_layer, reticle_horizontal, reticle_vertical,
+    this->elements = { border, canvas, this->tile_layer, reticle_horizontal_outline, reticle_vertical_outline,
+                       reticle_horizontal, reticle_vertical,
                        this->view_status, this->tile_status, this->loading_track, this->loading_bar,
                        this->attribution, this->crs_status };
     for (const auto &element : this->elements) {
