@@ -53,8 +53,14 @@ private:
     pu::ui::elm::TextBlock::Ref attribution;
     pu::ui::elm::TextBlock::Ref crs_status;
     pu::ui::elm::TextBlock::Ref tile_status;
+    pu::ui::elm::TextBlock::Ref lock_status;
+    pu::ui::elm::Rectangle::Ref lock_badge;
     pu::ui::elm::Rectangle::Ref loading_track;
     pu::ui::elm::Rectangle::Ref loading_bar;
+    pu::ui::elm::Rectangle::Ref reticle_horizontal;
+    pu::ui::elm::Rectangle::Ref reticle_vertical;
+    pu::ui::elm::Rectangle::Ref reticle_horizontal_outline;
+    pu::ui::elm::Rectangle::Ref reticle_vertical_outline;
     pu::ui::elm::Element::Ref tile_layer;
     std::vector<CachedSource> cached_sources;
     struct PendingTile {
@@ -76,4 +82,7 @@ private:
     bool info_visible = true;
     bool tile_loading = false;
     bool render_dirty = false;
+    bool locked = false;
+    s32 reticle_offset_x = 0;
+    s32 reticle_offset_y = 0;
 };

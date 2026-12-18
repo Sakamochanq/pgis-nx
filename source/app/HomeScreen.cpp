@@ -159,7 +159,7 @@ HomeScreen::HomeScreen() : pu::ui::Layout() {
     }
 
     this->Add(Rectangle::New(30, 1000, 1860, 2, White));
-    this->controls_hint = TextBlock::New(66, 1026, "Ⓐ 決定　Ⓑ キャンセル　Ⓨ 非表示");
+    this->controls_hint = TextBlock::New(66, 1026, "Ⓐ 決定　Ⓑ キャンセル　Ⓨ 非表示　− 地図固定");
     this->controls_hint->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
     this->controls_hint->SetColor(pu::ui::Color{ 155, 158, 163, 255 });
     this->Add(this->controls_hint);
@@ -179,8 +179,8 @@ HomeScreen::HomeScreen() : pu::ui::Layout() {
             this->layer_control->SetVisible(this->map_info_visible);
             this->layer_control->SetFocused(this->map_info_visible && !this->drawer_open);
             this->controls_hint->SetText(this->map_info_visible
-                ? "Ⓐ 決定　Ⓑ キャンセル　Ⓨ 非表示"
-                : "Ⓐ 決定　Ⓑ キャンセル　Ⓨ 表示");
+                ? "Ⓐ 決定　Ⓑ キャンセル　Ⓨ 非表示　− 地図固定"
+                : "Ⓐ 決定　Ⓑ キャンセル　Ⓨ 表示　− 地図固定");
             if (!this->map_info_visible) {
                 this->layer_control_focused = false;
                 if (this->drawer_open && this->content_focused) {
