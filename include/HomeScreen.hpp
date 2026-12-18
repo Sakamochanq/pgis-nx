@@ -31,6 +31,7 @@ private:
     void AddXyzLayer(const std::string &name, const std::string &url);
     void RefreshLayerStack();
     void UpdateTileLayer();
+    void UpdateControlsHint();
     void OpenDrawer();
     void CloseDrawer();
     void UpdateDrawerAnimation();

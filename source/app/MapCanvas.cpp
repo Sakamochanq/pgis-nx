@@ -335,6 +335,8 @@ bool MapCanvas::HasPendingTiles() const {
     return !this->pending_tiles.empty();
 }
 
+bool MapCanvas::IsLocked() const { return this->locked; }
+
 void MapCanvas::SetLayerStack(const std::vector<std::pair<std::string, bool>> &layers) {
     this->layer_stack = layers;
     this->RenderCachedTiles(true);

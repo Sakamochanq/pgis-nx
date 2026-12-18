@@ -30,6 +30,7 @@ public:
     void SetViewState(const double center_x, const double center_y, const u32 zoom_percent);
     bool HasTileCoverage(const std::string &source_key) const;
     bool HasPendingTiles() const;
+    bool IsLocked() const;
 
 private:
     pu::ui::Layout &layout;
