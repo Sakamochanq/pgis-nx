@@ -3,8 +3,10 @@
 #include <string>
 
 namespace {
+    constexpr u64 SplashDurationMs = 13000;
     constexpr s32 MusicFadeInMs = 800;
     constexpr s32 MusicFadeOutMs = 800;
+    constexpr u64 MusicFadeOutStartMs = SplashDurationMs - MusicFadeOutMs;
 }
 
 void MainApplication::OnLoad() {
@@ -38,6 +40,7 @@ void MainApplication::OnLoad() {
     if (ProjectFileService::Load("sdmc:/switch/qgis-nx/qgis-nx.qgz", project, project_error)) {
         this->home_screen->LoadProject(project);
     }
+    this->splash_started_at = armGetSystemTick();
     this->LoadLayout(this->splash_screen);
 
     this->SetOnInput([this](const u64, const u64, const u64, const pu::ui::TouchPoint) {
@@ -50,13 +53,21 @@ void MainApplication::Update() {
     if (this->splash_finished) {
         return;
     }
-    this->home_screen->UpdateStartupLoading();
-    this->splash_screen->SetProgress(this->home_screen->GetStartupProgress());
 
-    if (this->home_screen->IsStartupLoadingComplete()) {
+    const u64 elapsed_ticks = armGetSystemTick() - this->splash_started_at;
+    const u64 elapsed_ms = armTicksToNs(elapsed_ticks) / 1000000;
+    const u64 clamped_ms = elapsed_ms > SplashDurationMs ? SplashDurationMs : elapsed_ms;
+    const u32 progress = static_cast<u32>((clamped_ms * 100) / SplashDurationMs);
+    this->splash_screen->SetProgress(progress);
+
+    if (!this->splash_music_fading_out && elapsed_ms >= MusicFadeOutStartMs && this->splash_music != nullptr) {
+        pu::audio::FadeOutMusic(MusicFadeOutMs);
+        this->splash_music_fading_out = true;
+    }
+
+    if (elapsed_ms >= SplashDurationMs) {
         this->splash_finished = true;
         if (this->splash_music != nullptr) {
-            pu::audio::FadeOutMusic(MusicFadeOutMs);
             pu::audio::StopMusic();
             pu::audio::DestroyMusic(this->splash_music);
         }

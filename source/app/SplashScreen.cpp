@@ -34,7 +34,7 @@ SplashScreen::SplashScreen() : pu::ui::Layout() {
     this->Add(song);
 
     auto logo_texture = pu::sdl2::TextureHandle::New(
-        pu::ui::render::LoadImageFromFile("romfs:/qgis-nx-logo.png")
+        pu::ui::render::LoadImageFromFile("romfs:/pgis-nx-logo.png")
     );
     this->logo = Image::New(840, 360, logo_texture);
     this->logo->SetWidth(240);

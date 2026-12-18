@@ -485,41 +485,6 @@ ProjectState HomeScreen::CreateProjectState() const {
     return state;
 }
 
-void HomeScreen::UpdateStartupLoading() {
-    if (!this->startup_loading) return;
-    this->UpdateTileLayer();
-    const auto &layers = this->layer_control->GetLayers();
-    bool complete = true;
-    for (const auto &layer : layers) {
-        if (layer.visible && !this->map_canvas->HasTileCoverage(layer.url) &&
-            std::find(this->startup_failed_layers.begin(), this->startup_failed_layers.end(), layer.url) == this->startup_failed_layers.end()) {
-            complete = false;
-            break;
-        }
-    }
-    if (complete && !this->xyz_tile_service->IsBusy() && !this->map_canvas->HasPendingTiles()) {
-        this->startup_loading = false;
-    }
-}
-
-u32 HomeScreen::GetStartupProgress() const {
-    const auto &layers = this->layer_control->GetLayers();
-    size_t visible = 0;
-    size_t complete = 0;
-    for (const auto &layer : layers) {
-        if (!layer.visible) continue;
-        visible++;
-        if (this->map_canvas->HasTileCoverage(layer.url) ||
-            std::find(this->startup_failed_layers.begin(), this->startup_failed_layers.end(), layer.url) != this->startup_failed_layers.end()) complete++;
-    }
-    if (visible == 0) return 100;
-    u32 progress = static_cast<u32>((complete * 100) / visible);
-    if (this->xyz_tile_service->IsBusy() && progress < 95) progress += 5;
-    return std::min(progress, 99U);
-}
-
-bool HomeScreen::IsStartupLoadingComplete() const { return !this->startup_loading; }
-
 void HomeScreen::AddXyzLayer(const std::string &name, const std::string &url) {
     this->layer_control->AddLayer(name, url);
     this->requested_xyz_url.clear();
@@ -545,16 +510,11 @@ void HomeScreen::UpdateTileLayer() {
     if (this->xyz_tile_service->Poll(batch, error)) {
         this->map_canvas->SetTileLoading(false);
         if (!batch.tiles.empty()) {
-            if (!error.empty()) {
-                this->map_canvas->SetTileStatus("一部のタイルを取得できませんでした");
-                if (this->startup_loading) this->startup_failed_layers.push_back(batch.source_key);
-            }
             this->map_canvas->SetTileBatch(std::move(batch));
+            if (!error.empty()) this->map_canvas->SetTileStatus("一部のタイルを取得できませんでした");
         } else if (!error.empty()) {
             this->map_canvas->SetTileStatus("タイルを取得できませんでした");
-            if (this->startup_loading) {
-                this->startup_failed_layers.push_back(batch.source_key);
-            } else if (this->dialog_callback) {
+            if (this->dialog_callback) {
                 const auto &layers = this->layer_control->GetLayers();
                 const auto layer = std::find_if(layers.begin(), layers.end(), [&batch](const LayerControl::LayerInfo &item) {
                     return item.url == batch.source_key;
@@ -576,8 +536,7 @@ void HomeScreen::UpdateTileLayer() {
     const auto &layers = this->layer_control->GetLayers();
     const LayerControl::LayerInfo *next_layer = nullptr;
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
-        if (layer->visible && !this->map_canvas->HasTileCoverage(layer->url) &&
-            std::find(this->startup_failed_layers.begin(), this->startup_failed_layers.end(), layer->url) == this->startup_failed_layers.end()) {
+        if (layer->visible && !this->map_canvas->HasTileCoverage(layer->url)) {
             next_layer = &*layer;
             break;
         }
