@@ -75,6 +75,7 @@ private:
     s32 y = 0;
     s32 width = 0;
     s32 height = 0;
+    s32 loading_track_x = 0;
     double center_x = 0.0;
     double center_y = 0.0;
     std::string crs = "EPSG:3857";

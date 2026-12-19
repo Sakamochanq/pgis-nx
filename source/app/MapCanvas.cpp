@@ -106,8 +106,9 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->tile_status = pu::ui::elm::TextBlock::New(x + 24, y + 47, "");
     this->tile_status->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
     this->tile_status->SetColor(StatusText);
-    this->loading_track = pu::ui::elm::Rectangle::New(x + 24, y + 62, 260, 10, LoadingTrack);
-    this->loading_bar = pu::ui::elm::Rectangle::New(x + 24, y + 62, 90, 10, LoadingBar);
+    this->loading_track_x = this->crs_status->GetX() - 260 - 24;
+    this->loading_track = pu::ui::elm::Rectangle::New(this->loading_track_x, y + height + 52, 260, 16, LoadingTrack);
+    this->loading_bar = pu::ui::elm::Rectangle::New(this->loading_track_x, y + height + 52, 90, 16, LoadingBar);
     this->loading_track->SetVisible(false);
     this->loading_bar->SetVisible(false);
     auto locked_texture = pu::sdl2::TextureHandle::New(
@@ -396,7 +397,7 @@ void MapCanvas::UpdateTileLoadingAnimation() {
     const u64 half_cycle = CycleNanoseconds / 2;
     const u64 progress = phase <= half_cycle ? phase : CycleNanoseconds - phase;
     const s32 offset = static_cast<s32>((progress * (TrackWidth - BarWidth)) / half_cycle);
-    this->loading_bar->SetX(this->x + 24 + offset);
+    this->loading_bar->SetX(this->loading_track_x + offset);
 }
 
 s32 MapCanvas::GetWidth() const { return this->width; }
