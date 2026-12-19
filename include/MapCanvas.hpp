@@ -12,7 +12,6 @@ public:
     MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32 width, const s32 height);
     ~MapCanvas();
     void SetVisible(const bool visible);
-    void SetInfoVisible(const bool visible);
     void HandleControllerInput(const u64 buttons_down, const u64 buttons_held);
     void SetTileBatch(DownloadedTileBatch batch);
     void SetLayerStack(const std::vector<std::pair<std::string, bool>> &layers);
@@ -54,8 +53,8 @@ private:
     pu::ui::elm::TextBlock::Ref attribution;
     pu::ui::elm::TextBlock::Ref crs_status;
     pu::ui::elm::TextBlock::Ref tile_status;
-    pu::ui::elm::TextBlock::Ref lock_status;
-    pu::ui::elm::Rectangle::Ref lock_badge;
+    pu::ui::elm::Image::Ref locked_icon;
+    pu::ui::elm::Image::Ref unlocked_icon;
     pu::ui::elm::Rectangle::Ref loading_track;
     pu::ui::elm::Rectangle::Ref loading_bar;
     pu::ui::elm::Rectangle::Ref reticle_horizontal;
@@ -75,12 +74,12 @@ private:
     s32 y = 0;
     s32 width = 0;
     s32 height = 0;
+    s32 loading_track_x = 0;
     double center_x = 0.0;
     double center_y = 0.0;
     std::string crs = "EPSG:3857";
     u32 zoom_percent = 100;
     bool visible = true;
-    bool info_visible = true;
     bool tile_loading = false;
     bool render_dirty = false;
     bool locked = false;

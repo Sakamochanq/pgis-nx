@@ -28,7 +28,6 @@ private:
     void AddXyzLayer(const std::string &name, const std::string &url);
     void RefreshLayerStack();
     void UpdateTileLayer();
-    void UpdateControlsHint();
     void OpenDrawer();
     void CloseDrawer();
     void UpdateDrawerAnimation();
@@ -72,7 +71,6 @@ private:
     u32 applied_crs = 0;
     u32 crs_focus = 0;
     bool crs_selection_confirmed = false;
-    pu::ui::elm::TextBlock::Ref controls_hint;
     std::vector<std::function<void(s32)>> drawer_positioners;
     std::function<void()> exit_callback;
     std::unique_ptr<MapCanvas> map_canvas;

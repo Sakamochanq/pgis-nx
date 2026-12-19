@@ -159,11 +159,6 @@ HomeScreen::HomeScreen() : pu::ui::Layout() {
     }
 
     this->Add(Rectangle::New(30, 1000, 1860, 2, White));
-    this->controls_hint = TextBlock::New(66, 1026, "");
-    this->controls_hint->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
-    this->controls_hint->SetColor(pu::ui::Color{ 155, 158, 163, 255 });
-    this->Add(this->controls_hint);
-    this->UpdateControlsHint();
 
     this->SetOnInput([this](const u64 down, const u64, const u64 held, const pu::ui::TouchPoint touch) {
         if (down & HidNpadButton_Plus) {
@@ -176,10 +171,8 @@ HomeScreen::HomeScreen() : pu::ui::Layout() {
         }
         if (this->active_tab == 0 && (down & HidNpadButton_Y)) {
             this->map_info_visible = !this->map_info_visible;
-            this->map_canvas->SetInfoVisible(this->map_info_visible);
             this->layer_control->SetVisible(this->map_info_visible);
             this->layer_control->SetFocused(this->map_info_visible && !this->drawer_open);
-            this->UpdateControlsHint();
             if (!this->map_info_visible) {
                 this->layer_control_focused = false;
                 if (this->drawer_open && this->content_focused) {
@@ -198,7 +191,6 @@ HomeScreen::HomeScreen() : pu::ui::Layout() {
                 });
             }
             this->map_canvas->HandleControllerInput(down, held);
-            this->UpdateControlsHint();
             return;
         }
         if (down & HidNpadButton_B) {
@@ -244,7 +236,6 @@ HomeScreen::HomeScreen() : pu::ui::Layout() {
                     this->UpdateTabVisuals();
                 } else {
                     this->map_canvas->HandleControllerInput(down, held);
-                    this->UpdateControlsHint();
                 }
             } else if (this->active_tab == this->focused_tab && this->map_info_visible && !touch.IsEmpty()) {
                 this->layer_control->HandleInput(0, touch, [this](const std::string &title, const std::string &content,
@@ -564,12 +555,6 @@ void HomeScreen::UpdateTileLayer() {
         this->last_tile_request_ticks = now;
         this->map_canvas->SetTileLoading(true);
     }
-}
-
-void HomeScreen::UpdateControlsHint() {
-    const char *visibility_hint = this->map_info_visible ? "Ⓨ 非表示" : "Ⓨ 表示";
-    const char *lock_hint = this->map_canvas->IsLocked() ? "− 固定解除" : "− 固定";
-    this->controls_hint->SetText(std::string("Ⓐ 決定　Ⓑ キャンセル　") + visibility_hint + "　" + lock_hint);
 }
 
 void HomeScreen::UpdateTabVisuals() {
