@@ -54,8 +54,8 @@ private:
     pu::ui::elm::TextBlock::Ref attribution;
     pu::ui::elm::TextBlock::Ref crs_status;
     pu::ui::elm::TextBlock::Ref tile_status;
-    pu::ui::elm::TextBlock::Ref lock_status;
-    pu::ui::elm::Rectangle::Ref lock_badge;
+    pu::ui::elm::Image::Ref locked_icon;
+    pu::ui::elm::Image::Ref unlocked_icon;
     pu::ui::elm::Rectangle::Ref loading_track;
     pu::ui::elm::Rectangle::Ref loading_bar;
     pu::ui::elm::Rectangle::Ref reticle_horizontal;

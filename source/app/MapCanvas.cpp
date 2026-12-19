@@ -66,7 +66,6 @@ namespace {
     constexpr pu::ui::Color StatusText = { 65, 72, 75, 255 };
     constexpr pu::ui::Color LoadingTrack = { 165, 173, 170, 255 };
     constexpr pu::ui::Color LoadingBar = { 12, 170, 140, 255 };
-    constexpr pu::ui::Color LockBadge = { 25, 28, 30, 230 };
     constexpr std::array<u32, 11> ZoomLevels = { 25, 50, 100, 200, 800, 6400, 12800, 25600, 51200, 102400, 204800};
 
     size_t CurrentZoomIndex(const u32 zoom_percent) {
@@ -94,9 +93,9 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->reticle_vertical = pu::ui::elm::Rectangle::New(center_x - 1, center_y - 16, 2, 32, Reticle);
     this->view_status = pu::ui::elm::TextBlock::New(0, 0, "X: 0.000, Y: 0.000, Zoom: 100%");
     this->view_status->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
-    this->view_status->SetColor(StatusText);
-    this->view_status->SetX(x + 24);
-    this->view_status->SetY(y + 17);
+    this->view_status->SetColor(pu::ui::Color{ 255, 255, 255, 255 });
+    this->view_status->SetX(x + 36);
+    this->view_status->SetY(y + height + 48);
     this->attribution = pu::ui::elm::TextBlock::New(x + 24, y + height - 40, "");
     this->attribution->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
     this->attribution->SetColor(StatusText);
@@ -111,14 +110,20 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->loading_bar = pu::ui::elm::Rectangle::New(x + 24, y + 62, 90, 10, LoadingBar);
     this->loading_track->SetVisible(false);
     this->loading_bar->SetVisible(false);
-    this->lock_badge = pu::ui::elm::Rectangle::New(x + width - 130, y + 16, 100, 34, LockBadge);
-    this->lock_status = pu::ui::elm::TextBlock::New(x + width - 119, y + 23, "LOCKED");
-    this->lock_status->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
-    this->lock_status->SetColor(pu::ui::Color{ 12, 248, 200, 255 });
-    this->lock_badge->SetVisible(false);
-    this->lock_status->SetVisible(false);
+    auto locked_texture = pu::sdl2::TextureHandle::New(
+        pu::ui::render::LoadImageFromFile("romfs:/icon/Locked.png"));
+    auto unlocked_texture = pu::sdl2::TextureHandle::New(
+        pu::ui::render::LoadImageFromFile("romfs:/icon/Unlocked.png"));
+    const s32 lock_icon_x = this->crs_status->GetX() + this->crs_status->GetWidth() + 24;
+    this->locked_icon = pu::ui::elm::Image::New(lock_icon_x, y + height + 42, locked_texture);
+    this->unlocked_icon = pu::ui::elm::Image::New(lock_icon_x, y + height + 42, unlocked_texture);
+    this->locked_icon->SetWidth(32);
+    this->locked_icon->SetHeight(32);
+    this->unlocked_icon->SetWidth(32);
+    this->unlocked_icon->SetHeight(32);
+    this->locked_icon->SetVisible(false);
     this->elements = { border, canvas, this->tile_layer, this->reticle_horizontal_outline, this->reticle_vertical_outline,
-                       this->reticle_horizontal, this->reticle_vertical, this->lock_badge, this->lock_status,
+                       this->reticle_horizontal, this->reticle_vertical, this->locked_icon, this->unlocked_icon,
                        this->view_status, this->tile_status, this->loading_track, this->loading_bar,
                        this->attribution, this->crs_status };
     for (const auto &element : this->elements) {
@@ -359,6 +364,9 @@ void MapCanvas::SetCrs(const std::string &auth_id) {
     if (!CrsTransform::IsSupported(auth_id)) return;
     this->crs = auth_id;
     this->crs_status->SetText(auth_id);
+    const s32 lock_icon_x = this->crs_status->GetX() + this->crs_status->GetWidth() + 24;
+    this->locked_icon->SetX(lock_icon_x);
+    this->unlocked_icon->SetX(lock_icon_x);
     this->UpdateViewStatus();
 }
 
@@ -425,8 +433,8 @@ void MapCanvas::HandleControllerInput(const u64 buttons_down, const u64 buttons_
         this->reticle_vertical->SetX(reticle_x - 1);
         this->reticle_vertical->SetY(reticle_y - 16);
         this->UpdateViewStatus();
-        this->lock_badge->SetVisible(this->locked && this->visible);
-        this->lock_status->SetVisible(this->locked && this->visible);
+        this->locked_icon->SetVisible(this->locked && this->visible);
+        this->unlocked_icon->SetVisible(!this->locked && this->visible);
     }
 
     const s32 move_x = ((buttons_held & HidNpadButton_StickLRight) ? 1 : 0)
@@ -510,10 +518,8 @@ void MapCanvas::UpdateViewStatus() {
     Coordinate center{};
     char status[128];
     if (CrsTransform::Transform(mercator, "EPSG:3857", this->crs, center)) {
-        const bool geographic = this->crs == "EPSG:4326" || this->crs == "EPSG:4612" || this->crs == "EPSG:6668";
-        std::snprintf(status, sizeof(status), geographic
-            ? "X: %.6f, Y: %.6f, Zoom: %u%%"
-            : "X: %.3f, Y: %.3f, Zoom: %u%%", center.x, center.y, this->zoom_percent);
+        std::snprintf(status, sizeof(status), "X: %.3f, Y: %.3f, Zoom: %u%%",
+                      center.x, center.y, this->zoom_percent);
     } else {
         std::snprintf(status, sizeof(status), "X: ---, Y: ---, Zoom: %u%%", this->zoom_percent);
     }
@@ -557,8 +563,8 @@ void MapCanvas::SetVisible(const bool visible) {
     this->view_status->SetVisible(visible && this->info_visible);
     this->loading_track->SetVisible(visible && this->tile_loading);
     this->loading_bar->SetVisible(visible && this->tile_loading);
-    this->lock_badge->SetVisible(visible && this->locked);
-    this->lock_status->SetVisible(visible && this->locked);
+    this->locked_icon->SetVisible(visible && this->locked);
+    this->unlocked_icon->SetVisible(visible && !this->locked);
 }
 
 void MapCanvas::SetInfoVisible(const bool visible) {
