@@ -171,7 +171,6 @@ HomeScreen::HomeScreen() : pu::ui::Layout() {
         }
         if (this->active_tab == 0 && (down & HidNpadButton_Y)) {
             this->map_info_visible = !this->map_info_visible;
-            this->map_canvas->SetInfoVisible(this->map_info_visible);
             this->layer_control->SetVisible(this->map_info_visible);
             this->layer_control->SetFocused(this->map_info_visible && !this->drawer_open);
             if (!this->map_info_visible) {
