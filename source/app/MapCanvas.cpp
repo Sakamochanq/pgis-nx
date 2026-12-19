@@ -94,7 +94,7 @@ MapCanvas::MapCanvas(pu::ui::Layout &layout, const s32 x, const s32 y, const s32
     this->view_status = pu::ui::elm::TextBlock::New(0, 0, "X: 0.000, Y: 0.000, Zoom: 100%");
     this->view_status->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
     this->view_status->SetColor(pu::ui::Color{ 255, 255, 255, 255 });
-    this->view_status->SetX(x + 36);
+    this->view_status->SetX(x);
     this->view_status->SetY(y + height + 48);
     this->attribution = pu::ui::elm::TextBlock::New(x + 24, y + height - 40, "");
     this->attribution->SetFont(pu::ui::GetDefaultFont(pu::ui::DefaultFontSize::Small));
